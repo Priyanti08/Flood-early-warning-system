@@ -1,15 +1,6 @@
+"""Alternative class-conditioned draws, NOT a reconstruction of dataset.csv.
+Rows are independent; timestamps are indexing aids, not a hydrograph.
 """
-simulator.py — Physics-informed synthetic dataset generator for the
-Teesta & Rangit flood early warning system.
-
-Generates a 6,000-row dataset across four CWC-aligned flood-risk classes,
-parameterised against published IMD Sikkim rainfall, Gangtok station records,
-and NHPC Rangit discharge series. Class thresholds follow CWC stage levels
-for the Teesta at Domohani (scaled to prototype range).
-
-Run:  python simulator.py   ->   writes dataset.csv
-"""
-
 import numpy as np
 import pandas as pd
 
@@ -101,7 +92,11 @@ def _generate_class(name, n):
     return df
 
 
-def generate(path="dataset.csv"):
+def generate(path="illustrative.csv"):
+    from pathlib import Path
+    if Path(path).exists():
+        raise FileExistsError(f"Choose a new output path: {path}")
+    RNG.seed(42)
     frames = [_generate_class(name, n) for name, n in CLASS_COUNTS.items()]
     df = pd.concat(frames, ignore_index=True)
 
@@ -115,7 +110,7 @@ def generate(path="dataset.csv"):
     df = df.sample(frac=1.0, random_state=42).reset_index(drop=True)
     df.insert(0, "timestamp", pd.date_range("2024-06-01", periods=len(df), freq="min"))
 
-    df.to_csv(path, index=False)
+    df.to_csv(path, index=False, mode='x')
     print(f"Wrote {len(df)} rows to {path}")
     print(df["label_name"].value_counts())
     return df

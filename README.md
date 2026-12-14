@@ -1,77 +1,70 @@
-# Flood Early Warning System — Teesta & Rangit Rivers
+# S.A.F.E. · Smart Alert for Flood Emergencies
 
-A low-cost IoT-based flood early warning prototype for the Teesta and Rangit river basins in Sikkim / West Bengal, India. The system integrates seven environmental sensors on an Arduino Uno, streams data to a Raspberry Pi 4, classifies flood risk in real time with a Random Forest model, and serves a live web dashboard with water-level forecasts aligned to Central Water Commission (CWC) threshold stages.
+**A tabletop research project by Priyanti Ghosh, Siliguri, West Bengal.**
+Motivated by the Teesta and Rangit basins. The ₹9,000 build (including the Raspberry Pi 4) connects seven sensor devices to an Arduino Uno, a local dashboard, LEDs, a buzzer and a model gate.
 
-Built for under ₹9000 in sensing hardware, the project targets community-level monitoring of upstream Himalayan reaches not covered by national gauge networks. It was motivated by the October 2023 South Lhonak GLOF, which destroyed the Teesta-III dam and caused over 55 deaths with only ~18 minutes of downstream warning.
+[Research paper](paper.pdf) · [Holdout metrics](results/results.json) · [Barrage table checks](results/rating_table_checks.csv) · [Test predictions](results/test_predictions.csv)
 
-## Features
+This is a laboratory demonstration, not a warning service. No measured lead time, calibrated reservoir control or field accuracy is claimed.
 
-- Seven-sensor environmental stack: ultrasonic water level, rainfall, temperature/humidity, flow rate, soil moisture, barometric pressure, and turbidity
-- Random Forest risk classifier (4 classes: Normal, Watch, Warning, Flood) trained on a physics-informed synthetic dataset
-- Real-time Flask dashboard with live readings, rise-speed estimation, and 1/3/6-hour level forecasts
-- CWC-aligned thresholds (Warning 65 cm, Danger 89 cm, Extreme 120 cm at Domohani) with threshold ETA estimates
-- Graduated physical alerts: LEDs, buzzer, and a servo-actuated model dam gate driven over a bidirectional serial link
+## Start locally
 
-## Hardware
+Use Python 3.12 in a new virtual environment. Run from the repository root:
 
-| Sensor | Measured quantity | Arduino pin |
-|---|---|---|
-| HC-SR04 ultrasonic | Water level (cm) | D9 / D10 |
-| DHT11 | Temperature, humidity | D2 |
-| Rain plate | Rainfall (binary) | D7 |
-| YF-S201 | Flow rate (L/min) | D3 (interrupt) |
-| Capacitive soil probe | Soil moisture (raw) | A0 |
-| BMP280 | Pressure (hPa) | A4 / A5 (I²C) |
-| Turbidity probe | Turbidity (NTU) | A1 |
-| SG90 servo | Model dam gate | D11 |
-
-Plus three LEDs, a piezo buzzer, an Arduino Uno, and a Raspberry Pi 4 (4 GB).
-
-## Repository structure
-
-```
-flood-early-warning-system/
-├── README.md          This file
-├── app.py             Flask dashboard + real-time inference loop
-├── train_model.py     Trains the Random Forest, writes model.joblib
-├── simulator.py       Generates the physics-informed synthetic dataset
-├── forecast.py        Rise-speed estimation + level forecasting + threshold ETAs
-├── model.joblib       Trained Random Forest model
-├── dataset.csv        6,000-row training dataset
-└── paper.pdf          Full research paper
-```
-
-## Setup
-
-On the Raspberry Pi (Python 3.11+):
-
-```bash
-pip install flask pyserial joblib scikit-learn numpy pandas
-```
-
-Upload the Arduino sketch to the Uno, connect it over USB, then run:
-
-```bash
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python train_model.py
+python -m unittest discover -s tests
 python app.py
 ```
 
-Open `http://raspberrypi.local:5000` from any device on the same network.
+Open http://127.0.0.1:5000/ on the same machine. The default input is a labelled, smooth simulated level with illustrative sensor values. No serial port opens. The page polls /data once per second and hides stale readings. Training fits preprocessing on training rows only and writes build/pipeline.joblib. Use only a locally trained pipeline. The historical model.joblib is retained for provenance and never loaded.
 
-To regenerate the dataset and retrain from scratch:
+## What the data support
 
-```bash
-python simulator.py     # writes dataset.csv
-python train_model.py   # writes model.joblib + scaler
+The study uses the unchanged [fixed CSV](dataset.csv) from commit 3909df6. SHA-256: `7c2255ffe01a8b90cefdc3840d9ae87ec766cbdf4a71b38484914532ea72a8cd`. The 6,000 synthetic records contain 3,302 Normal, 1,499 Watch, 767 Warning and 432 Flood labels. The timestamps do not establish a river time series. The model uses the supplied increments, not differences between shuffled rows.
+
+| Method | Correct / 1,200 test rows |
+|---|---:|
+| Majority | 661 |
+| Illustrative stage rule | 721 |
+| Water level only, forest | 1,053 |
+| Water level only, logistic regression | 1,094 |
+| Eight features, forest | 1,192 |
+| Ten features, forest or logistic regression | 1,200 |
+
+The fixed comparison uses seed 42, a stratified 4,800/1,200 row split and 200 trees per forest. Two different models recover all ten-feature test labels. This measures synthetic separability. The photographed Gajoldoba rating tables provide a separate hydraulic calculation, not observed flood outcomes. In the May bench summaries, 35 of 69 displayed rates reached the cap. The exact May program is unknown. The December setup uses a 16 cm sensor reference; earlier larger readings cannot be interpreted as depths in this rig.
+
+## Repeat the checks
+
+```sh
+python -I reanalyse.py --data dataset.csv --out build/reanalysis
+python experiments/stage_sensitivity.py
+python experiments/routing.py
+python simulator.py
 ```
 
-## Dataset
+- Reanalysis exports the main holdout comparison, predictions, split indices, permutation analysis, five rating checks and selected figures. It does not reconstruct historical observations or all earlier paper figures.
+- Stage sensitivity solves a cubic against an assumed 89 cm target. At k = 0.8 the linear estimate is 11.8 h versus 3.6994 h on the curve. This is forecast error, not advance warning.
+- Routing uses an assumed triangular inflow and Muskingum K = 3.5 h, X = 0.2. The 2 h step gives a peak of 390.7 m³/s at hour 8; the deliberately invalid 0.5 h step illustrates undershoot. No reservoir or observed reach is fitted.
+- The alternative simulator writes illustrative.csv only if absent. Its class-conditioned distributions do not recreate the fixed CSV.
 
-The dataset contains 6,000 records across four CWC-aligned classes. Class distribution: Normal 3,302; Watch 1,499; Warning 767; Flood 432. It is parameterised against 115 years of IMD Sikkim rainfall data, 61 years of Gangtok station records, and published NHPC Rangit discharge series. The near-perfect classifier accuracy on this data reflects the internal consistency of the simulator and is **not** a claim of real-world field skill; validation against real CWC gauge observations is the next step.
+## Optional tabletop input
 
-## Limitations
+Use `python app.py --serial /dev/ttyACM0` for read-only operation at 9600 baud. Supply one comma-separated line per sample:
 
-This is a laboratory prototype. The model is trained on simulated data, forecasting uses linear extrapolation (which under-predicts accelerating GLOF rises), sensing is single-node, and all components are consumer-grade and bench-tested indoors. See the paper for the full limitations discussion and the roadmap to field deployment.
+```text
+level_cm,rain_flag,unused_intensity,temp_C,humidity_pct,flow_L_min,turbidity_input,soil_ADC,pressure_hPa
+```
+
+The parser checks nine finite fields and rejects invalid depths. A rain switch cannot measure intensity. The app cannot detect plausible firmware placeholders. After the first reading it computes two consecutive differences. No arbitrary ×3 conversion is used. The timestamped slope uses up to 30 s of history and needs six retained samples over at least four seconds. Linear extrapolations can exceed the rig and do not control the gate.
+
+Only an explicit --send-bench-code with --serial enables feedback to a compatible **tabletop** controller. The returned code is the larger of the classifier output and the stage-rule class. Illustrative stages of 65/89/120 cm exceed the rig and are not official gauge levels. Codes therefore depend on the model for valid bench depths. Input distributions and sampling intervals differ from training; predictions are illustrative. The December firmware is not bundled or verified. Do not use with real infrastructure.
+
+Hardware notes: ultrasonic D9/D10, rain D7, DHT11 D2, flow D3, soil A0, turbidity A1, BMP280 I²C; indicator LEDs D4–6, buzzer D8, model servo D11, pump driver D12. The physical gate does not reproduce the discharge table or the numerical routing experiment.
 
 ## License
 
-MIT License — free to use, modify, and distribute with attribution.
+MIT, as stated in the original repository.

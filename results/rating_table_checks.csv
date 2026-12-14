@@ -1,0 +1,6 @@
+structure,photo,coefficient,width_m,crest_m,pond_m,opening_m,printed_q_m3s,calculated_q_m3s
+Spillway,image(5).png,1.45,18.25,110.35,113.0,0.1,6.4,6.400326237214351
+Silt excluder,image(6).png,1.33,7.5,109.0,113.3,0.05,1.55,1.5468265167465745
+Head regulator,image(7).png,1.33,6.1,111.25,113.0,0.1,1.59,1.5866514730664674
+Undersluice above 1.25 m,image(8).png,1.33,18.25,110.85,113.0,1.5,63.8,63.79958857546212
+Undersluice without silt excluder,image(9).png,1.45,18.25,109.0,113.3,0.1,8.18,8.183029003214003
