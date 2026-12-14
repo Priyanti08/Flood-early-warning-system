@@ -1,0 +1,693 @@
+{
+  "repository_commit": "3909df6819c1c7d46e897500653bb214279bb586",
+  "dataset_sha256": "7c2255ffe01a8b90cefdc3840d9ae87ec766cbdf4a71b38484914532ea72a8cd",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.8.0"
+  },
+  "n_rows": 6000,
+  "n_train": 4800,
+  "n_test": 1200,
+  "missing_values": 0,
+  "duplicate_rows": 0,
+  "features": [
+    "water_level_cm",
+    "rainfall_active",
+    "temperature_c",
+    "humidity_pct",
+    "flow_rate_lpm",
+    "turbidity_ntu",
+    "soil_moisture_raw",
+    "pressure_hpa",
+    "delta_water",
+    "delta_flow"
+  ],
+  "split_seed": 42,
+  "forest_trees": 200,
+  "class_summary": [
+    {
+      "label": 0,
+      "n": 3302,
+      "minimum_cm": 1.71,
+      "mean_cm": 17.524270139309507,
+      "maximum_cm": 31.99,
+      "name": "Normal"
+    },
+    {
+      "label": 1,
+      "n": 1499,
+      "minimum_cm": 5.03,
+      "mean_cm": 40.064736490993994,
+      "maximum_cm": 60.29,
+      "name": "Watch"
+    },
+    {
+      "label": 2,
+      "n": 767,
+      "minimum_cm": 28.61,
+      "mean_cm": 73.88254237288136,
+      "maximum_cm": 94.9,
+      "name": "Warning"
+    },
+    {
+      "label": 3,
+      "n": 432,
+      "minimum_cm": 85.36,
+      "mean_cm": 115.94099537037037,
+      "maximum_cm": 145.02,
+      "name": "Flood"
+    }
+  ],
+  "models": {
+    "RF ten features": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "macro_f1": 1.0,
+      "report": {
+        "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 661.0
+        },
+        "Watch": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 300.0
+        },
+        "Warning": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 153.0
+        },
+        "Flood": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 86.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1200.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1200.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          661,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          300,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          153,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          86
+        ]
+      ]
+    },
+    "RF eight features": {
+      "accuracy": 0.9933333333333333,
+      "balanced_accuracy": 0.9905686197475625,
+      "macro_f1": 0.9911891844889775,
+      "report": {
+        "Normal": {
+          "precision": 0.9954682779456193,
+          "recall": 0.9969742813918305,
+          "f1-score": 0.9962207105064248,
+          "support": 661.0
+        },
+        "Watch": {
+          "precision": 0.99,
+          "recall": 0.99,
+          "f1-score": 0.99,
+          "support": 300.0
+        },
+        "Warning": {
+          "precision": 0.993421052631579,
+          "recall": 0.9869281045751634,
+          "f1-score": 0.9901639344262295,
+          "support": 153.0
+        },
+        "Flood": {
+          "precision": 0.9883720930232558,
+          "recall": 0.9883720930232558,
+          "f1-score": 0.9883720930232558,
+          "support": 86.0
+        },
+        "accuracy": 0.9933333333333333,
+        "macro avg": {
+          "precision": 0.9918153559001135,
+          "recall": 0.9905686197475625,
+          "f1-score": 0.9911891844889775,
+          "support": 1200.0
+        },
+        "weighted avg": {
+          "precision": 0.9933316273122382,
+          "recall": 0.9933333333333333,
+          "f1-score": 0.9933308096766332,
+          "support": 1200.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          659,
+          2,
+          0,
+          0
+        ],
+        [
+          3,
+          297,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          151,
+          1
+        ],
+        [
+          0,
+          0,
+          1,
+          85
+        ]
+      ]
+    },
+    "RF water level only": {
+      "accuracy": 0.8775,
+      "balanced_accuracy": 0.8574635105188448,
+      "macro_f1": 0.8564956302927458,
+      "report": {
+        "Normal": {
+          "precision": 0.9225037257824144,
+          "recall": 0.9364599092284418,
+          "f1-score": 0.9294294294294294,
+          "support": 661.0
+        },
+        "Watch": {
+          "precision": 0.8056537102473498,
+          "recall": 0.76,
+          "f1-score": 0.7821612349914236,
+          "support": 300.0
+        },
+        "Warning": {
+          "precision": 0.8125,
+          "recall": 0.8496732026143791,
+          "f1-score": 0.8306709265175719,
+          "support": 153.0
+        },
+        "Flood": {
+          "precision": 0.8837209302325582,
+          "recall": 0.8837209302325582,
+          "f1-score": 0.8837209302325582,
+          "support": 86.0
+        },
+        "accuracy": 0.8775,
+        "macro avg": {
+          "precision": 0.8560945915655807,
+          "recall": 0.8574635105188448,
+          "f1-score": 0.8564956302927458,
+          "support": 1200.0
+        },
+        "weighted avg": {
+          "precision": 0.8764863131803173,
+          "recall": 0.8775,
+          "f1-score": 0.8767448959228904,
+          "support": 1200.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          619,
+          42,
+          0,
+          0
+        ],
+        [
+          52,
+          228,
+          20,
+          0
+        ],
+        [
+          0,
+          13,
+          130,
+          10
+        ],
+        [
+          0,
+          0,
+          10,
+          76
+        ]
+      ]
+    },
+    "Majority class": {
+      "accuracy": 0.5508333333333333,
+      "balanced_accuracy": 0.25,
+      "macro_f1": 0.17759269210102097,
+      "report": {
+        "Normal": {
+          "precision": 0.5508333333333333,
+          "recall": 1.0,
+          "f1-score": 0.7103707684040839,
+          "support": 661.0
+        },
+        "Watch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 300.0
+        },
+        "Warning": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 153.0
+        },
+        "Flood": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 86.0
+        },
+        "accuracy": 0.5508333333333333,
+        "macro avg": {
+          "precision": 0.13770833333333332,
+          "recall": 0.25,
+          "f1-score": 0.17759269210102097,
+          "support": 1200.0
+        },
+        "weighted avg": {
+          "precision": 0.30341736111111106,
+          "recall": 0.5508333333333333,
+          "f1-score": 0.3912958982625829,
+          "support": 1200.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          661,
+          0,
+          0,
+          0
+        ],
+        [
+          300,
+          0,
+          0,
+          0
+        ],
+        [
+          153,
+          0,
+          0,
+          0
+        ],
+        [
+          86,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "Demonstration stage rule": {
+      "accuracy": 0.6008333333333333,
+      "balanced_accuracy": 0.3900478796169631,
+      "macro_f1": 0.39558233924544167,
+      "report": {
+        "Normal": {
+          "precision": 0.6596806387225549,
+          "recall": 1.0,
+          "f1-score": 0.7949488875526157,
+          "support": 661.0
+        },
+        "Watch": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 300.0
+        },
+        "Warning": {
+          "precision": 0.34177215189873417,
+          "recall": 0.17647058823529413,
+          "f1-score": 0.23275862068965517,
+          "support": 153.0
+        },
+        "Flood": {
+          "precision": 1.0,
+          "recall": 0.38372093023255816,
+          "f1-score": 0.5546218487394958,
+          "support": 86.0
+        },
+        "accuracy": 0.6008333333333333,
+        "macro avg": {
+          "precision": 0.5003631976553222,
+          "recall": 0.3900478796169631,
+          "f1-score": 0.39558233924544167,
+          "support": 1200.0
+        },
+        "weighted avg": {
+          "precision": 0.47861670119676264,
+          "recall": 0.6008333333333333,
+          "f1-score": 0.5073089688578274,
+          "support": 1200.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          661,
+          0,
+          0,
+          0
+        ],
+        [
+          300,
+          0,
+          0,
+          0
+        ],
+        [
+          41,
+          85,
+          27,
+          0
+        ],
+        [
+          0,
+          1,
+          52,
+          33
+        ]
+      ]
+    },
+    "Logistic regression, level": {
+      "accuracy": 0.9116666666666666,
+      "balanced_accuracy": 0.8675500417479263,
+      "macro_f1": 0.8873976455220773,
+      "report": {
+        "Normal": {
+          "precision": 0.9103448275862069,
+          "recall": 0.9984871406959153,
+          "f1-score": 0.9523809523809523,
+          "support": 661.0
+        },
+        "Watch": {
+          "precision": 0.9274193548387096,
+          "recall": 0.7666666666666667,
+          "f1-score": 0.8394160583941606,
+          "support": 300.0
+        },
+        "Warning": {
+          "precision": 0.8791946308724832,
+          "recall": 0.8562091503267973,
+          "f1-score": 0.8675496688741722,
+          "support": 153.0
+        },
+        "Flood": {
+          "precision": 0.9358974358974359,
+          "recall": 0.8488372093023255,
+          "f1-score": 0.8902439024390244,
+          "support": 86.0
+        },
+        "accuracy": 0.9116666666666666,
+        "macro avg": {
+          "precision": 0.9132140622987088,
+          "recall": 0.8675500417479263,
+          "f1-score": 0.8873976455220773,
+          "support": 1200.0
+        },
+        "weighted avg": {
+          "precision": 0.9124730795806376,
+          "recall": 0.9116666666666666,
+          "f1-score": 0.9088705849913017,
+          "support": 1200.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          660,
+          1,
+          0,
+          0
+        ],
+        [
+          65,
+          230,
+          5,
+          0
+        ],
+        [
+          0,
+          17,
+          131,
+          5
+        ],
+        [
+          0,
+          0,
+          13,
+          73
+        ]
+      ]
+    },
+    "Logistic regression, ten": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "macro_f1": 1.0,
+      "report": {
+        "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 661.0
+        },
+        "Watch": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 300.0
+        },
+        "Warning": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 153.0
+        },
+        "Flood": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 86.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1200.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 1200.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          661,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          300,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          153,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          86
+        ]
+      ]
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "water_level_cm",
+      "label": "Water level",
+      "mdi": 0.20985493420342438,
+      "permutation_macro_f1_decrease": 0.37667493025286436,
+      "permutation_std": 0.016719003679411697
+    },
+    {
+      "feature": "rainfall_active",
+      "label": "Rain presence",
+      "mdi": 0.00015460042493668037,
+      "permutation_macro_f1_decrease": 0.0,
+      "permutation_std": 0.0
+    },
+    {
+      "feature": "temperature_c",
+      "label": "Temperature",
+      "mdi": 0.0016445472878396153,
+      "permutation_macro_f1_decrease": 0.0,
+      "permutation_std": 0.0
+    },
+    {
+      "feature": "humidity_pct",
+      "label": "Humidity",
+      "mdi": 0.0021883231000049464,
+      "permutation_macro_f1_decrease": 0.0,
+      "permutation_std": 0.0
+    },
+    {
+      "feature": "flow_rate_lpm",
+      "label": "Flow rate",
+      "mdi": 0.020750872074340145,
+      "permutation_macro_f1_decrease": 0.005127872192578464,
+      "permutation_std": 0.0016725509641493017
+    },
+    {
+      "feature": "turbidity_ntu",
+      "label": "Turbidity feature",
+      "mdi": 0.28240752021342774,
+      "permutation_macro_f1_decrease": 0.2239968627666304,
+      "permutation_std": 0.007000166370084501
+    },
+    {
+      "feature": "soil_moisture_raw",
+      "label": "Soil moisture",
+      "mdi": 0.1286773448273191,
+      "permutation_macro_f1_decrease": 0.01079043550062101,
+      "permutation_std": 0.0015917276291872607
+    },
+    {
+      "feature": "pressure_hpa",
+      "label": "Pressure",
+      "mdi": 0.043034443801574764,
+      "permutation_macro_f1_decrease": 0.0034386161354593714,
+      "permutation_std": 0.0016431622074680316
+    },
+    {
+      "feature": "delta_water",
+      "label": "Water increment",
+      "mdi": 0.07976432968470681,
+      "permutation_macro_f1_decrease": 0.009735940317503921,
+      "permutation_std": 0.0020627622433231083
+    },
+    {
+      "feature": "delta_flow",
+      "label": "Flow increment",
+      "mdi": 0.23152308438242591,
+      "permutation_macro_f1_decrease": 0.09490427062374554,
+      "permutation_std": 0.00494807437296646
+    }
+  ],
+  "rating_checks": [
+    {
+      "structure": "Spillway",
+      "photo": "image(5).png",
+      "coefficient": 1.45,
+      "width_m": 18.25,
+      "crest_m": 110.35,
+      "pond_m": 113.0,
+      "opening_m": 0.1,
+      "printed_q_m3s": 6.4,
+      "calculated_q_m3s": 6.400326237214351
+    },
+    {
+      "structure": "Silt excluder",
+      "photo": "image(6).png",
+      "coefficient": 1.33,
+      "width_m": 7.5,
+      "crest_m": 109.0,
+      "pond_m": 113.3,
+      "opening_m": 0.05,
+      "printed_q_m3s": 1.55,
+      "calculated_q_m3s": 1.5468265167465745
+    },
+    {
+      "structure": "Head regulator",
+      "photo": "image(7).png",
+      "coefficient": 1.33,
+      "width_m": 6.1,
+      "crest_m": 111.25,
+      "pond_m": 113.0,
+      "opening_m": 0.1,
+      "printed_q_m3s": 1.59,
+      "calculated_q_m3s": 1.5866514730664674
+    },
+    {
+      "structure": "Undersluice above 1.25 m",
+      "photo": "image(8).png",
+      "coefficient": 1.33,
+      "width_m": 18.25,
+      "crest_m": 110.85,
+      "pond_m": 113.0,
+      "opening_m": 1.5,
+      "printed_q_m3s": 63.8,
+      "calculated_q_m3s": 63.79958857546212
+    },
+    {
+      "structure": "Undersluice without silt excluder",
+      "photo": "image(9).png",
+      "coefficient": 1.45,
+      "width_m": 18.25,
+      "crest_m": 109.0,
+      "pond_m": 113.3,
+      "opening_m": 0.1,
+      "printed_q_m3s": 8.18,
+      "calculated_q_m3s": 8.183029003214003
+    }
+  ],
+  "forecast_counterexample": {
+    "equation": "L(t)=30+5*t+0.8*t**3; t in hours; L in illustrative cm",
+    "linear_equation": "Lhat(t)=30+5*t",
+    "error_at_4_5_h_cm": 72.9,
+    "actual_89_cm_crossing_h": 3.699408201874664,
+    "linear_89_cm_crossing_h": 11.8,
+    "timing_overestimate_h": 8.100591798125336
+  },
+  "scope": "Offline classification of supplied synthetic labels; no field validation or operational lead-time claim."
+}

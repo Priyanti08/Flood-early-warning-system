@@ -1,70 +1,35 @@
+"""Train a fresh local pipeline. Never deserialize the historical model."""
+from pathlib import Path
+import hashlib
 import pandas as pd
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import classification_report
 import joblib
-import os
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, f1_score
+from reanalyse import FEATURES, make_model
 
-# Load dataset
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "dataset.csv"
+SHA = "7c2255ffe01a8b90cefdc3840d9ae87ec766cbdf4a71b38484914532ea72a8cd"
+BUNDLE = ROOT / "build" / "pipeline.joblib"
+
+
 def train_model():
-    print("Loading dataset...")
-    df = pd.read_csv('teesta_rangit_flood_dataset.csv')
+    if hashlib.sha256(DATA.read_bytes()).hexdigest() != SHA:
+        raise ValueError("dataset.csv differs from the study file. Restore it before training.")
+    df = pd.read_csv(DATA)
+    x, y = df[FEATURES], df.label
+    if not np.isfinite(x.to_numpy()).all():
+        raise ValueError("Non-finite predictors")
+    train, test = train_test_split(df.index, stratify=y, test_size=.2, random_state=42)
+    model = make_model().fit(x.loc[train], y.loc[train])
+    pred = model.predict(x.loc[test])
+    print(f"Synthetic holdout n={len(test)}: accuracy={accuracy_score(y.loc[test],pred):.4f}, "
+          f"macro-F1={f1_score(y.loc[test],pred,average='macro'):.4f}")
+    BUNDLE.parent.mkdir(exist_ok=True)
+    joblib.dump(model, BUNDLE)
+    return model
 
-    features = [
-        'water_level_cm', 'rainfall_active', 'temperature_c',
-        'humidity_pct', 'flow_rate_lpm', 'turbidity_ntu',
-        'soil_moisture_raw', 'pressure_hpa',
-        'delta_water', 'delta_flow'
-    ]
 
-    X = df[features]
-    y = df['label']
-
-    # Scale features
-    scaler = StandardScaler()
-    X_scaled = scaler.fit_transform(X)
-
-    # Split data
-    X_train, X_test, y_train, y_test = train_test_split(
-        X_scaled, y, test_size=0.2, random_state=42, stratify=y
-    )
-
-    # Train model
-    print("Training model...")
-    model = RandomForestClassifier(n_estimators=200, random_state=42)
-    model.fit(X_train, y_train)
-
-    # Evaluate
-    print("\nModel Performance:")
-    print(classification_report(y_test, model.predict(X_test)))
-
-    # Save model and scaler
-    joblib.dump(model, 'flood_model.pkl')
-    joblib.dump(scaler, 'scaler.pkl')
-    print("Model saved!")
-
-def predict(values):
-    # Load model
-    model = joblib.load('flood_model.pkl')
-    scaler = joblib.load('scaler.pkl')
-
-    # Calculate delta values (rate of change)
-    features = values + [0, 0]  # delta_water, delta_flow placeholder
-
-    # Scale and predict
-    scaled = scaler.transform([features])
-    prediction = model.predict(scaled)[0]
-
-    labels = {
-        0: ('NORMAL', 'green'),
-        1: ('WATCH', 'yellow'),
-        2: ('WARNING', 'orange'),
-        3: ('FLOOD', 'red')
-    }
-
-    return prediction, labels[prediction]
-
-if __name__ == '__main__':
+if __name__ == "__main__":
     train_model()

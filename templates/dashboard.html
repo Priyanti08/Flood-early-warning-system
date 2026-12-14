@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S.A.F.E. · Tabletop monitor</title>
+<style>
+body{font:16px/1.5 system-ui;background:#f0f5f4;color:#12354a;margin:5vh auto;padding:0 5vw;max-width:880px}
+h1{font-size:clamp(26px,5vw,43px);line-height:1.15;margin:8px 0}
+header{color:#006758;font-weight:bold}article{background:white;border:1px solid #cededb;border-radius:14px;margin:18px 0;padding:20px}
+h2{font-size:18px;margin:0 0 12px}strong{font-size:clamp(22px,4vw,34px)}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem}
+small{color:#42636f;display:block}b{font-size:20px}aside{color:#823e16}
+</style>
+<header>S.A.F.E. &nbsp; / &nbsp; <span id="source">Connecting</span></header>
+<h1>Tabletop flood monitor</h1>
+<aside>Lab use only. Classes come from a synthetic dataset. No river warning or release advice.</aside>
+<p role="status" id="status"></p>
+<main hidden>
+<article><section id="summary"></section></article>
+<article><h2>Sensor inputs and changes</h2><section id="inputs"></section>
+<small>Rain is a switch. Turbidity and soil readings are uncalibrated. Firmware may substitute missing sensor values.</small></article>
+<article><h2>Constant-rate extrapolation</h2><section id="projection"></section>
+<p>Illustrative arithmetic only. Values can exceed the 16 cm rig. A dash means insufficient data or no projected crossing.</p>
+<section id="times"></section><small>Targets are simulated stages, not local gauge thresholds.</small></article>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const labels=['Level (cm)','Rain switch','Air (°C)','Humidity (%)','Flow (L/min)','Turbidity input','Soil (ADC)','Pressure (hPa)','Δ level (cm)','Δ flow (L/min)'];
+const fields=['water_level_cm','rainfall_active','temperature_c','humidity_pct','flow_rate_lpm','turbidity_ntu','soil_moisture_raw','pressure_hpa','delta_water','delta_flow'];
+const fmt=(v,s='')=>v==null?'—':Number(v.toFixed(3))+s;
+function grid(id,pairs){
+ el(id).replaceChildren(...pairs.map(([title,value])=>{
+  const item=document.createElement('div'),name=document.createElement('small'),num=document.createElement('b');
+  name.textContent=title;num.textContent=value;item.append(name,num);return item;
+ }));
+}
+async function tick(){
+ try{
+  const d=await (await fetch('/data',{cache:'no-store',signal:AbortSignal.timeout(4000)})).json();
+  el('source').textContent=d.source;
+  if(d.error) throw Error(d.error);
+  grid('summary',[['Model class',d.label],['Slope (cm/h)',fmt(d.rate)],['Bench code',d.code??'—']]);
+  grid('inputs',fields.map((key,i)=>[labels[i],fmt(d.features[key])]));
+  grid('projection',[1,3,6].map(h=>['After '+h+' h',fmt(d.projections[h],' cm')]));
+  grid('times',[65,89,120].map(h=>['Time to '+h+' cm',fmt(d.eta[h],' h')]));
+  el('status').textContent='';document.querySelector('main').hidden=false;
+ }catch(e){el('status').textContent=e.message;document.querySelector('main').hidden=true}
+ finally{setTimeout(tick,1000)}
+}
+tick()
+</script></html>
