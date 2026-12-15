@@ -3,7 +3,7 @@
 **A tabletop research project by Priyanti Ghosh, Siliguri, West Bengal.**
 Motivated by the Teesta and Rangit basins. The ₹9,000 build (including the Raspberry Pi 4) connects seven sensor devices to an Arduino Uno, a local dashboard, LEDs, a buzzer and a model gate.
 
-[Research paper](paper.pdf) · [Holdout metrics](results/results.json) · [Barrage table checks](results/rating_table_checks.csv) · [Test predictions](results/test_predictions.csv)
+[Research abstract](abstract.pdf) · [Research paper](paper.pdf) · [Holdout metrics](results/results.json) · [Barrage table checks](results/rating_table_checks.csv) · [Test predictions](results/test_predictions.csv)
 
 This is a laboratory demonstration, not a warning service. No measured lead time, calibrated reservoir control or field accuracy is claimed.
 
@@ -20,7 +20,11 @@ python -m unittest discover -s tests
 python app.py
 ```
 
-Open http://127.0.0.1:5000/ on the same machine. The default input is a labelled, smooth simulated level with illustrative sensor values. No serial port opens. The page polls /data once per second and hides stale readings. Training fits preprocessing on training rows only and writes build/pipeline.joblib. Use only a locally trained pipeline. The historical model.joblib is retained for provenance and never loaded.
+Open http://127.0.0.1:5000/ on the same machine. The default input is a labelled, smooth simulated level with illustrative sensor values. No serial port opens. The page polls /data once per second and hides stale readings. Training fits preprocessing on training rows only and writes build/pipeline.joblib. Use only a locally trained pipeline. The unused model.joblib is available in the history at 3909df6.
+
+## Paper and repository versions
+
+The paper describes the earlier 100-tree classifier and ten-sample dashboard. This repository’s reanalysis uses 200 trees and the current dashboard uses timestamped readings. The paper’s reservoir comparison uses separate archived synthetic forecasts, not dashboard output. AI tools assisted with debugging, simulation, data analysis and editing.
 
 ## What the data support
 
@@ -48,7 +52,7 @@ python simulator.py
 
 - Reanalysis exports the main holdout comparison, predictions, split indices, permutation analysis, five rating checks and selected figures. It does not reconstruct historical observations or all earlier paper figures.
 - Stage sensitivity solves a cubic against an assumed 89 cm target. At k = 0.8 the linear estimate is 11.8 h versus 3.6994 h on the curve. This is forecast error, not advance warning.
-- Routing uses an assumed triangular inflow and Muskingum K = 3.5 h, X = 0.2. The 2 h step gives a peak of 390.7 m³/s at hour 8; the deliberately invalid 0.5 h step illustrates undershoot. No reservoir or observed reach is fitted.
+- The standalone routing example (separate from the paper’s 80-event comparison) uses an assumed triangular inflow and Muskingum K = 3.5 h, X = 0.2. The 2 h step gives a peak of 390.7 m³/s at hour 8; the deliberately invalid 0.5 h step illustrates undershoot. No reservoir or observed reach is fitted.
 - The alternative simulator writes illustrative.csv only if absent. Its class-conditioned distributions do not recreate the fixed CSV.
 
 ## Optional tabletop input
