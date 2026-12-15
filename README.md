@@ -3,7 +3,7 @@
 **A tabletop research project by Priyanti Ghosh, Siliguri, West Bengal.**
 Motivated by the Teesta and Rangit basins. The ₹9,000 build (including the Raspberry Pi 4) connects seven sensor devices to an Arduino Uno, a local dashboard, LEDs, a buzzer and a model gate.
 
-[Research abstract](abstract.pdf) · [Research paper](paper.pdf) · [Holdout metrics](results/results.json) · [Barrage table checks](results/rating_table_checks.csv) · [Test predictions](results/test_predictions.csv)
+[Research abstract](abstract.pdf) · [Full research paper (18 pages)](paper.pdf) · [Holdout metrics](results/results.json) · [Barrage table checks](results/rating_table_checks.csv) · [Test predictions](results/test_predictions.csv)
 
 This is a laboratory demonstration, not a warning service. No measured lead time, calibrated reservoir control or field accuracy is claimed.
 
@@ -24,7 +24,11 @@ Open http://127.0.0.1:5000/ on the same machine. The default input is a labelled
 
 ## Paper and repository versions
 
-The paper describes the earlier 100-tree classifier and ten-sample dashboard. This repository’s reanalysis uses 200 trees and the current dashboard uses timestamped readings. The paper’s reservoir comparison uses separate archived synthetic forecasts, not dashboard output. AI tools assisted with debugging, simulation, data analysis and editing.
+Section 4.5 describes the original 100-tree classifier. Appendix C compares the 200-tree models used in the reanalysis. The original forecast script used up to ten readings, an earlier dashboard used five, and the current dashboard uses up to 30 seconds of timestamped readings.
+
+Table 2 (p. 7) gives proposed release targets, not measured gate flows. Section 5.2 summarises the bench results; Appendix B (p. 15) lists the May readings and explains the two alerts in run C. Figure 4 compares the original simulated curves. Appendix E separately tests two policies on 80 synthetic events with matched inflows and starting storage, using archived forecasts rather than dashboard output.
+
+AI tools assisted with debugging, simulation, data analysis and editing.
 
 ## What the data support
 
@@ -39,7 +43,7 @@ The study uses the unchanged [fixed CSV](dataset.csv) from commit 3909df6. SHA-2
 | Eight features, forest | 1,192 |
 | Ten features, forest or logistic regression | 1,200 |
 
-The fixed comparison uses seed 42, a stratified 4,800/1,200 row split and 200 trees per forest. Two different models recover all ten-feature test labels. This measures synthetic separability. The photographed Gajoldoba rating tables provide a separate hydraulic calculation, not observed flood outcomes. In the May bench summaries, 35 of 69 displayed rates reached the cap. The exact May program is unknown. The December setup uses a 16 cm sensor reference; earlier larger readings cannot be interpreted as depths in this rig.
+The fixed comparison uses seed 42, a stratified 4,800/1,200 row split and 200 trees per forest. Two different models recover all ten-feature test labels. This measures synthetic separability. The photographed Gajoldoba rating tables provide a separate hydraulic calculation, not observed flood outcomes. In three May bench runs, 35 of 69 displayed rise rates (50.7%) reached the ±600 cm/h limit. The logs do not identify the software version or preserve every classifier input. The December setup uses a 16 cm sensor reference; earlier larger readings cannot be interpreted as depths in this rig.
 
 ## Repeat the checks
 
