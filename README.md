@@ -7,6 +7,13 @@ Motivated by the Teesta and Rangit basins. The ₹9,000 build (including the Ras
 
 This is a laboratory demonstration, not a warning service. No measured lead time, calibrated reservoir control or field accuracy is claimed.
 
+<p align="center">
+  <img src="docs/images/safe-prototype.webp" width="53%" alt="Full S.A.F.E. tabletop tank showing the model gate, channel and front-mounted electronics">
+  <img src="docs/images/safe-assembly.webp" width="43.5%" alt="Priyanti connecting the sensor wiring on the front of the tank">
+</p>
+
+*The complete tabletop model and a closer look at the wiring during assembly.*
+
 ## Start locally
 
 Use Python 3.12 in a new virtual environment. Run from the repository root:
@@ -21,6 +28,8 @@ python app.py
 ```
 
 Open http://127.0.0.1:5000/ on the same machine. The default input is a labelled, smooth simulated level with illustrative sensor values. No serial port opens. The page polls /data once per second and hides stale readings. Training fits preprocessing on training rows only and writes build/pipeline.joblib. Use only a locally trained pipeline. The unused model.joblib is available in the history at 3909df6.
+
+<!-- Dashboard photo from the tabletop run goes here. -->
 
 ## Paper and repository versions
 
@@ -44,6 +53,15 @@ The study uses the unchanged [fixed CSV](dataset.csv) from commit 3909df6. SHA-2
 | Ten features, forest or logistic regression | 1,200 |
 
 The fixed comparison uses seed 42, a stratified 4,800/1,200 row split and 200 trees per forest. Two different models recover all ten-feature test labels. This measures synthetic separability. The photographed Gajoldoba rating tables provide a separate hydraulic calculation, not observed flood outcomes. In three May bench runs, 35 of 69 displayed rise rates (50.7%) reached the ±600 cm/h limit. The logs do not identify the software version or preserve every classifier input. The December setup uses a 16 cm sensor reference; earlier larger readings cannot be interpreted as depths in this rig.
+
+<details>
+<summary>View an earlier bench test log</summary>
+
+![An earlier bench test with water levels from 4.5 to 6.5 cm and Low and Moderate risk labels](docs/images/bench-readings.jpg)
+
+The earlier display recorded a water level of 5.5 cm at 20:17:12. Its risk labels differ from the current dashboard. This is a tabletop test.
+
+</details>
 
 ## Repeat the checks
 
@@ -72,6 +90,10 @@ The parser checks nine finite fields and rejects invalid depths. A rain switch c
 Only an explicit --send-bench-code with --serial enables feedback to a compatible **tabletop** controller. The returned code is the larger of the classifier output and the stage-rule class. Illustrative stages of 65/89/120 cm exceed the rig and are not official gauge levels. Codes therefore depend on the model for valid bench depths. Input distributions and sampling intervals differ from training; predictions are illustrative. The December firmware is not bundled or verified. Do not use with real infrastructure.
 
 Hardware notes: ultrasonic D9/D10, rain D7, DHT11 D2, flow D3, soil A0, turbidity A1, BMP280 I²C; indicator LEDs D4–6, buzzer D8, model servo D11, pump driver D12. The physical gate does not reproduce the discharge table or the numerical routing experiment.
+
+![Powered prototype showing the miniature gate, rain plate, tubing and lit LEDs](docs/images/safe-gate.webp)
+
+*The powered rig. The rain plate sits to the left of the model gate, with indicator LEDs and wiring along the front.*
 
 ## License
 
